@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {julia: '1.10', os: ubuntu-latest}
+          - {julia: '1.10', os: ubuntu-latest, coverage: true}
           - {julia: '1', os: ubuntu-latest}
           - {julia: '1', os: macos-latest}
           - {julia: '1', os: windows-latest}
@@ -28,4 +28,16 @@ jobs:
         with:
           version: ${{ matrix.julia }}
       - name: Run package tests
-        run: julia --startup-file=no --project=. -e 'using Pkg; Pkg.test()'
+        run: julia --startup-file=no --project=. -e 'using Pkg; Pkg.test(coverage=${{ matrix.coverage == true }})'
+      - name: Convert Julia coverage to LCOV
+        if: matrix.coverage
+        uses: julia-actions/julia-processcoverage@03114f09f119417c3242a9fb6e0b722676aedf38 # v1
+        with:
+          directories: src
+      - name: Upload coverage to Coveralls
+        if: matrix.coverage
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        with:
+          file: lcov.info
+          format: lcov
+          fail-on-error: true
