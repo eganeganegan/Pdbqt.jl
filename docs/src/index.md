@@ -6,32 +6,35 @@ and write one of them to a separate file with its torsion tree intact.
 
 ## Install
 
-To try the package from a checkout, start Julia in the project directory
-with `julia --project` and run `using Pkg; Pkg.instantiate()`. To install
-the GitHub version in your current environment, use the repository URL.
+To install PDBQT from GitHub, run the following in your Julia environment.
+If you already have a checkout, start Julia in the project directory with
+`julia --project` and run `using Pkg; Pkg.instantiate()` instead.
 
 ```julia
 using Pkg
 Pkg.add(url="https://github.com/eganeganegan/PDBQT.jl")
 ```
 
+Once the package is registered in General, you can install it by name with
+`Pkg.add("PDBQT")`.
+
 ## Inspect a docking run
 
-When you read a Vina output file, each `MODEL` block becomes an entry in
-`docking.models`. You can check the first pose's affinity and RMSD bounds
-in `pose.vina_result` before looking at its coordinates, charges, and branches.
+The example below uses the two poses bundled with the package. Each `MODEL`
+block becomes an entry in `docking.models`, so you can check the first pose's
+affinity and RMSD bounds before looking at its coordinates and branches.
 
-```julia
+```@example docking
 using PDBQT
 
-docking = read_pdbqt("docking_out.pdbqt")
+docking = read_pdbqt(pkgdir(PDBQT, "test", "fixtures", "poses.pdbqt"))
 pose = first(docking.models)
 
-pose.vina_result
-affinities(docking)
+@show pose.vina_result
+@show affinities(docking)
+@show charges(pose)
+@show pose.branches
 coordinates(pose)
-charges(pose)
-pose.branches
 ```
 
 For a quick look at the scores, `affinities(docking)` gives you the values in
@@ -39,11 +42,15 @@ file order. It skips models without a score, though, so using the position
 of the lowest value to index `docking.models` could give you the wrong pose.
 To save the best-scoring pose, compare the models themselves.
 
-```julia
+```@example docking
 scored = filter(m -> m.vina_result !== nothing, docking.models)
 if !isempty(scored)
     best = argmin(m -> m.vina_result.affinity, scored)
-    write_pdbqt("best_pose.pdbqt", best)
+    mktempdir() do dir
+        path = joinpath(dir, "best_pose.pdbqt")
+        write_pdbqt(path, best)
+        only(read_pdbqt(path).models).vina_result
+    end
 end
 ```
 

@@ -7,7 +7,7 @@ using Test
 const CARBON = "ATOM      1  CA  ALA A  12      12.345  -2.500   0.125  1.00 23.50    -0.125 C "
 const OXYGEN = "HETATM    2  O  BHOH Z  -3C     -1.000   2.000   3.000  0.50 10.25     0.250 OA"
 const HYDROGEN = "ATOM      3  H   ALA A  12       1.000   2.000   3.000  1.00  0.00     0.125 HD"
-const RIGID = join(["REMARK receptor α", CARBON, OXYGEN, "TER", "END", ""], "\n")
+const RIGID = read(joinpath(@__DIR__, "fixtures", "receptor.pdbqt"), String)
 
 atom_line(line, serial) = line[1:6] * lpad(serial, 5) * line[12:end]
 
@@ -29,11 +29,7 @@ const LIGAND = join([
     "",
 ], "\n")
 
-const POSES = "REMARK docking run\n" *
-              "MODEL        1\nREMARK VINA RESULT:   -8.4      0.000      0.000\n" *
-              "REMARK CNNscore 0.921\n" * LIGAND *
-              "ENDMDL\nMODEL 7\nREMARK VINA RESULT: -7.123456789 1.23456789 2.0\n" *
-              LIGAND * "ENDMDL\n"
+const POSES = read(joinpath(@__DIR__, "fixtures", "poses.pdbqt"), String)
 
 @testset "PDBQT" begin
     @testset "Rigid receptor and atom fields" begin

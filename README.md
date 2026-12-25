@@ -1,5 +1,9 @@
 # PDBQT.jl
 
+[![CI](https://github.com/eganeganegan/PDBQT.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/eganeganegan/PDBQT.jl/actions/workflows/CI.yml)
+[![Coverage](https://coveralls.io/repos/github/eganeganegan/PDBQT.jl/badge.svg?branch=main)](https://coveralls.io/github/eganeganegan/PDBQT.jl?branch=main)
+[![Documentation](https://img.shields.io/badge/docs-manual-blue.svg)](https://eganeganegan.github.io/PDBQT.jl/)
+
 PDBQT.jl reads and writes AutoDock and Vina files in Julia 1.10 and later.
 You can pick a pose out of a docking run and save it on its own, keeping
 the partial charges, AutoDock atom types, and ligand torsion tree that
@@ -15,17 +19,18 @@ package in another environment, run `pkg> dev /path/to/PDBQT.jl` in the
 Julia package REPL. For a GitHub installation, use
 `pkg> add https://github.com/eganeganegan/PDBQT.jl`.
 
-## Read and inspect docking data
+## Quick start
 
-Vina writes the poses in separate `MODEL` blocks, so you can inspect one at a
-time or collect the affinities for the whole run. For the first pose below,
-the reader keeps the atoms in file order, which means `xyz[:, i]`, `q[i]`,
-and `types[i]` all refer to the same atom.
+The package includes a small Vina example with two poses. Run this in Julia
+after installation to compare their affinities and inspect the first pose.
+The reader keeps the atoms in file order, so `xyz[:, i]`, `q[i]`, and
+`types[i]` all refer to the same atom.
 
 ```julia
 using PDBQT
 
-docking = read_pdbqt("docking_out.pdbqt")
+fixtures = pkgdir(PDBQT, "test", "fixtures")
+docking = read_pdbqt(joinpath(fixtures, "poses.pdbqt"))
 pose = first(docking.models)
 
 xyz = coordinates(pose)
@@ -33,7 +38,7 @@ q = charges(pose)
 types = atom_types(pose)
 heavy = heavy_atoms(pose)
 
-scores = affinities(docking)
+scores = affinities(docking)  # [-8.4, -7.123456789] in kcal/mol
 pose.vina_result
 pose.torsdof
 pose.branches
@@ -54,12 +59,16 @@ the result straight to `write_pdbqt`. When saving a ligand, pass the whole
 pose so the writer also has the bonds it needs to rebuild the torsion tree.
 
 ```julia
-receptor = only(read_pdbqt("receptor.pdbqt").models)
+receptor = only(read_pdbqt(joinpath(fixtures, "receptor.pdbqt")).models)
 chain_a = filter(atom -> atom.chain == 'A', receptor.atoms)
 
-write_pdbqt("chain_a.pdbqt", chain_a)
-write_pdbqt("selected_pose.pdbqt", pose)
-write_pdbqt(stdout, docking)
+mktempdir() do dir
+    write_pdbqt(joinpath(dir, "chain_a.pdbqt"), chain_a)
+    path = joinpath(dir, "selected_pose.pdbqt")
+    write_pdbqt(path, pose)
+    @assert only(read_pdbqt(path).models).atoms == pose.atoms
+end
+
 text = sprint(write_pdbqt, pose)
 ```
 
@@ -79,8 +88,8 @@ and temperature factors take two. [AutoDock 4.2 user guide](https://autodock.scr
 ## Tables
 
 Both a model and its atom vector work as Tables.jl inputs, with one row per
-atom. If you're interested in just the charges and types, you can extract
-those columns directly.
+atom. To try this example outside the package checkout, add Tables.jl to
+your Julia environment with `pkg> add Tables`.
 
 ```julia
 using Tables
