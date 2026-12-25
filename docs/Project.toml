@@ -1,8 +1,8 @@
 [deps]
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
-PDBQT = "07f4eee4-9b64-492d-a4fd-0f53122846ac"
+Pdbqt = "07f4eee4-9b64-492d-a4fd-0f53122846ac"
 
 [compat]
 Documenter = "1"
-PDBQT = "0.1"
+Pdbqt = "0.1"
 julia = "1.10"

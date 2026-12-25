@@ -1,4 +1,4 @@
-using PDBQT
+using Pdbqt
 using Printf: @printf
 using Statistics: median
 

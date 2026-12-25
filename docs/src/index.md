@@ -1,22 +1,22 @@
-# PDBQT.jl
+# Pdbqt.jl
 
-PDBQT.jl lets you work with AutoDock files in Julia 1.10 or later. For
+Pdbqt.jl lets you work with AutoDock files in Julia 1.10 or later. For
 example, you can take a Vina output file, compare the poses by affinity,
 and write one of them to a separate file with its torsion tree intact.
 
 ## Install
 
-To install PDBQT from GitHub, run the following in your Julia environment.
+To install Pdbqt from GitHub, run the following in your Julia environment.
 If you already have a checkout, start Julia in the project directory with
 `julia --project` and run `using Pkg; Pkg.instantiate()` instead.
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/eganeganegan/PDBQT.jl")
+Pkg.add(url="https://github.com/eganeganegan/Pdbqt.jl")
 ```
 
 Once the package is registered in General, you can install it by name with
-`Pkg.add("PDBQT")`.
+`Pkg.add("Pdbqt")`.
 
 ## Inspect a docking run
 
@@ -25,9 +25,9 @@ block becomes an entry in `docking.models`, so you can check the first pose's
 affinity and RMSD bounds before looking at its coordinates and branches.
 
 ```@example docking
-using PDBQT
+using Pdbqt
 
-docking = read_pdbqt(pkgdir(PDBQT, "test", "fixtures", "poses.pdbqt"))
+docking = read_pdbqt(pkgdir(Pdbqt, "test", "fixtures", "poses.pdbqt"))
 pose = first(docking.models)
 
 @show pose.vina_result
@@ -66,7 +66,7 @@ of −0.125. We can write it back to a string with `sprint` and check that the
 atom survives the round trip.
 
 ```@example
-using PDBQT
+using Pdbqt
 
 text = "ATOM      1  CA  ALA A  12      12.345  -2.500   0.125  1.00 23.50    -0.125 C "
 file = parse_pdbqt(text)

@@ -1,23 +1,23 @@
-# PDBQT.jl
+# Pdbqt.jl
 
-[![CI](https://github.com/eganeganegan/PDBQT.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/eganeganegan/PDBQT.jl/actions/workflows/CI.yml)
-[![Coverage](https://coveralls.io/repos/github/eganeganegan/PDBQT.jl/badge.svg?branch=main)](https://coveralls.io/github/eganeganegan/PDBQT.jl?branch=main)
-[![Documentation](https://img.shields.io/badge/docs-manual-blue.svg)](https://eganeganegan.github.io/PDBQT.jl/)
+[![CI](https://github.com/eganeganegan/Pdbqt.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/eganeganegan/Pdbqt.jl/actions/workflows/CI.yml)
+[![Coverage](https://coveralls.io/repos/github/eganeganegan/Pdbqt.jl/badge.svg?branch=main)](https://coveralls.io/github/eganeganegan/Pdbqt.jl?branch=main)
+[![Documentation](https://img.shields.io/badge/docs-manual-blue.svg)](https://eganeganegan.github.io/Pdbqt.jl/)
 
-PDBQT.jl reads and writes AutoDock and Vina files in Julia 1.10 and later.
+Pdbqt.jl reads and writes AutoDock and Vina files in Julia 1.10 and later.
 You can pick a pose out of a docking run and save it on its own, keeping
 the partial charges, AutoDock atom types, and ligand torsion tree that
 go with it. The same functions work with rigid receptors.
 
-See the [online manual and API reference](https://eganeganegan.github.io/PDBQT.jl/).
+See the [online manual and API reference](https://eganeganegan.github.io/Pdbqt.jl/).
 
 ## Installation
 
 From the checkout, start Julia with `julia --project` and run
 `using Pkg; Pkg.instantiate()` to install the dependencies. To use the
-package in another environment, run `pkg> dev /path/to/PDBQT.jl` in the
+package in another environment, run `pkg> dev /path/to/Pdbqt.jl` in the
 Julia package REPL. For a GitHub installation, use
-`pkg> add https://github.com/eganeganegan/PDBQT.jl`.
+`pkg> add https://github.com/eganeganegan/Pdbqt.jl`.
 
 ## Quick start
 
@@ -27,9 +27,9 @@ The reader keeps the atoms in file order, so `xyz[:, i]`, `q[i]`, and
 `types[i]` all refer to the same atom.
 
 ```julia
-using PDBQT
+using Pdbqt
 
-fixtures = pkgdir(PDBQT, "test", "fixtures")
+fixtures = pkgdir(Pdbqt, "test", "fixtures")
 docking = read_pdbqt(joinpath(fixtures, "poses.pdbqt"))
 pose = first(docking.models)
 

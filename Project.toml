@@ -1,4 +1,4 @@
-name = "PDBQT"
+name = "Pdbqt"
 uuid = "07f4eee4-9b64-492d-a4fd-0f53122846ac"
 authors = ["Anthony Egan"]
 version = "0.1.0"
